@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌌 Parallel Universe Simulator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 50%, #16213e 100%);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem 0;
+        }
+
+        .title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient-shift 4s ease-in-out infinite;
+        }
+
+        @keyframes gradient-shift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            margin-bottom: 2rem;
+        }
+
+        .input-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .input-label {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .choice-input {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .choice-input:focus {
+            outline: none;
+            box-shadow: 0 0 20px rgba(78, 205, 196, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .generate-btn {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.3);
+        }
+
+        .universes-container {
+            display: grid;
+            gap: 2rem;
+        }
+
+        .universe {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            opacity: 0;
+            transform: translateY(50px);
+            animation: fadeInUp 0.8s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .universe-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: #4ecdc4;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, #ff6b6b, #4ecdc4, #45b7d1);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            margin-left: 1rem;
+            opacity: 0;
+            animation: slideIn 0.6s ease forwards;
+        }
+
+        .timeline-item:nth-child(1) { animation-delay: 0.2s; }
+        .timeline-item:nth-child(2) { animation-delay: 0.4s; }
+        .timeline-item:nth-child(3) { animation-delay: 0.6s; }
+        .timeline-item:nth-child(4) { animation-delay: 0.8s; }
+        .timeline-item:nth-child(5) { animation-delay: 1.0s; }
+
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2.5rem;
+            top: 1.5rem;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #4ecdc4;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            z-index: 3;
+        }
+
+        .timeline-age {
+            font-size: 0.9rem;
+            color: #4ecdc4;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-event {
+            font-size: 1rem;
+            margin-bottom: 0.8rem;
+            line-height: 1.6;
+        }
+
+        .mood-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+
+        .mood-happy { background: #4ecdc4; }
+        .mood-challenging { background: #ff6b6b; }
+        .mood-growth { background: #45b7d1; }
+        .mood-neutral { background: #95a5a6; }
+
+        .clear-btn {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .clear-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .examples {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        .example-btn {
+            background: rgba(78, 205, 196, 0.2);
+            border: 1px solid rgba(78, 205, 196, 0.3);
+            color: #4ecdc4;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            cursor: pointer;
+            margin: 0.2rem;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .example-btn:hover {
+            background: rgba(78, 205, 196, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2.5rem;
+            }
+            .container {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    
+    <button class="clear-btn" onclick="clearUniverses()">Clear All</button>
+    
+    <div class="container">
+        <div class="header">
+            <h1 class="title">🌌 Parallel Universe Simulator</h1>
+            <p class="subtitle">Explore the infinite possibilities of your alternate lives</p>
+        </div>
+
+        <div class="input-section">
+            <label class="input-label">What if you had made a different choice?</label>
+            <input type="text" 
+                   class="choice-input" 
+                   id="choiceInput"
+                   placeholder="e.g., If I had become a doctor instead of an engineer..."
+                   maxlength="200">
+            
+            <button class="generate-btn" onclick="generateUniverse()">
+                ✨ Generate Parallel Universe
+            </button>
+            
+            <div class="examples">
+                <p>Try these examples:</p>
+                <span class="example-btn" onclick="setExample('If I had moved to Tokyo after college')">Moved to Tokyo</span>
+                <span class="example-btn" onclick="setExample('If I had started my own business at 25')">Started a business</span>
+                <span class="example-btn" onclick="setExample('If I had learned to play piano as a child')">Learned piano</span>
+                <span class="example-btn" onclick="setExample('If I had taken that job offer in another country')">Job abroad</span>
+            </div>
+        </div>
+
+        <div class="universes-container" id="universesContainer">
+        </div>
+    </div>
+
+    <script>
+        // Create animated stars
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const numberOfStars = 100;
+
+            for (let i = 0; i < numberOfStars; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                star.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Life scenarios and events
+        const lifeScenarios = {
+            career: {
+                doctor: {
+                    ages: [22, 28, 35, 42, 50],
+                    events: [
+                        "Graduated from medical school with honors, feeling both exhausted and exhilarated",
+                        "Completed residency in pediatrics, developed deep connections with young patients",
+                        "Opened own practice, balancing the business side with patient care",
+                        "Led a medical mission to underserved communities, finding renewed purpose",
+                        "Became department head at local hospital, mentoring the next generation"
+                    ],
+                    moods: ['growth', 'happy', 'challenging', 'happy', 'growth']
+                },
+                business: {
+                    ages: [25, 30, 37, 45, 52],
+                    events: [
+                        "Launched startup from garage, working 80-hour weeks fueled by pure determination",
+                        "Secured first major investment, expanded team to 20 passionate employees",
+                        "Navigated market crash, learned hard lessons about resilience and adaptation",
+                        "Company went public, achieved financial freedom but questioned work-life balance",
+                        "Started mentoring young entrepreneurs, finding fulfillment in giving back"
+                    ],
+                    moods: ['challenging', 'happy', 'challenging', 'neutral', 'growth']
+                }
+            },
+            location: {
+                tokyo: {
+                    ages: [24, 29, 34, 41, 48],
+                    events: [
+                        "Arrived in Tokyo, overwhelmed by the city's energy and my limited Japanese",
+                        "Found community in local expat groups, started teaching English part-time",
+                        "Met my future spouse at a cherry blossom festival, fell deeply in love",
+                        "Started family, navigating parenthood in a culture different from my own",
+                        "Became bilingual and bicultural, feeling equally at home in East and West"
+                    ],
+                    moods: ['challenging', 'growth', 'happy', 'growth', 'happy']
+                },
+                abroad: {
+                    ages: [26, 31, 38, 44, 51],
+                    events: [
+                        "Took the leap and moved abroad for work, heart pounding with excitement and fear",
+                        "Adapted to new work culture, made lifelong international friendships",
+                        "Traveled extensively across continents, collecting memories and perspectives",
+                        "Built a global network, became comfortable with uncertainty and change",
+                        "Returned home with worldly wisdom, bridging cultures in my new role"
+                    ],
+                    moods: ['challenging', 'happy', 'happy', 'growth', 'growth']
+                }
+            },
+            skill: {
+                piano: {
+                    ages: [8, 16, 24, 32, 45],
+                    events: [
+                        "Started piano lessons, small fingers stretching to reach the keys",
+                        "Performed first recital, felt the magic of connecting with an audience",
+                        "Joined college jazz ensemble, discovered the joy of musical collaboration",
+                        "Played at friends' weddings, music became my gift to special moments",
+                        "Teaching piano to neighborhood kids, passing on the gift of music"
+                    ],
+                    moods: ['growth', 'happy', 'happy', 'happy', 'growth']
+                }
+            }
+        };
+
+        function generateTimelineEvents(choice) {
+            const lowerChoice = choice.toLowerCase();
+            
+            // Determine scenario type and generate appropriate events
+            if (lowerChoice.includes('doctor') || lowerChoice.includes('medical')) {
+                return lifeScenarios.career.doctor;
+            } else if (lowerChoice.includes('business') || lowerChoice.includes('startup') || lowerChoice.includes('entrepreneur')) {
+                return lifeScenarios.career.business;
+            } else if (lowerChoice.includes('tokyo') || lowerChoice.includes('japan')) {
+                return lifeScenarios.location.tokyo;
+            } else if (lowerChoice.includes('abroad') || lowerChoice.includes('country') || lowerChoice.includes('overseas')) {
+                return lifeScenarios.location.abroad;
+            } else if (lowerChoice.includes('piano') || lowerChoice.includes('music')) {
+                return lifeScenarios.skill.piano;
+            }
+            
+            // Generate generic timeline
+            return {
+                ages: [22, 28, 35, 42, 50],
+                events: [
+                    `Took the first steps in this new direction, feeling uncertain but hopeful`,
+                    `Gained confidence and skills, started seeing real progress in this path`,
+                    `Faced major challenges but pushed through, growing stronger in the process`,
+                    `Found success and recognition, but also discovered new responsibilities`,
+                    `Reflected on the journey, proud of how far you've come since that first choice`
+                ],
+                moods: ['challenging', 'growth', 'challenging', 'happy', 'growth']
+            };
+        }
+
+        function createTimelineItem(age, event, mood, delay) {
+            const item = document.createElement('div');
+            item.className = 'timeline-item';
+            item.style.animationDelay = delay + 's';
+            item.style.transform = 'translateX(-20px)';
+            
+            item.innerHTML = `
+                <div class="timeline-age">Age ${age}</div>
+                <div class="timeline-event">
+                    <span class="mood-indicator mood-${mood}"></span>
+                    ${event}
+                </div>
+            `;
+            
+            return item;
+        }
+
+        function generateUniverse() {
+            const choice = document.getElementById('choiceInput').value.trim();
+            if (!choice) {
+                alert('Please enter a life choice to explore!');
+                return;
+            }
+
+            const universe = document.createElement('div');
+            universe.className = 'universe';
+            
+            const timeline = generateTimelineEvents(choice);
+            
+            let timelineHTML = '<div class="timeline">';
+            timeline.events.forEach((event, index) => {
+                const mood = timeline.moods[index];
+                timelineHTML += `
+                    <div class="timeline-item" style="animation-delay: ${0.2 + index * 0.2}s; transform: translateX(-20px);">
+                        <div class="timeline-age">Age ${timeline.ages[index]}</div>
+                        <div class="timeline-event">
+                            <span class="mood-indicator mood-${mood}"></span>
+                            ${event}
+                        </div>
+                    </div>
+                `;
+            });
+            timelineHTML += '</div>';
+            
+            universe.innerHTML = `
+                <h3 class="universe-title">${choice}</h3>
+                ${timelineHTML}
+            `;
+
+            const container = document.getElementById('universesContainer');
+            container.insertBefore(universe, container.firstChild);
+            
+            // Clear input
+            document.getElementById('choiceInput').value = '';
+            
+            // Scroll to the new universe
+            setTimeout(() => {
+                universe.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+
+        function setExample(text) {
+            document.getElementById('choiceInput').value = text;
+        }
+
+        function clearUniverses() {
+            const container = document.getElementById('universesContainer');
+            container.innerHTML = '';
+        }
+
+        // Handle Enter key
+        document.getElementById('choiceInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                generateUniverse();
+            }
+        });
+
+        // Initialize stars
+        createStars();
+
+        // Auto-generate example universe on load
+        setTimeout(() => {
+            document.getElementById('choiceInput').value = "If I had become an astronaut instead of staying grounded";
+            generateUniverse();
+        }, 1000);
+    </script>
+</body>
+</html>
